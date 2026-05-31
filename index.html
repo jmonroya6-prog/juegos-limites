@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Desafío de Límites Matemáticos</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#eef2f7;
+    text-align:center;
+    margin:0;
+    padding:0;
+}
+
+header{
+    background:#1e3a8a;
+    color:white;
+    padding:20px;
+}
+
+.contenedor{
+    width:80%;
+    max-width:800px;
+    margin:20px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,.2);
+}
+
+#barra{
+    width:100%;
+    background:#ddd;
+    border-radius:10px;
+}
+
+#progreso{
+    width:0%;
+    height:20px;
+    background:#22c55e;
+    border-radius:10px;
+}
+
+button{
+    display:block;
+    width:80%;
+    margin:10px auto;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+#temporizador{
+    font-size:22px;
+    color:#dc2626;
+    font-weight:bold;
+}
+
+.correcto{
+    color:green;
+    font-size:22px;
+}
+
+.incorrecto{
+    color:red;
+    font-size:22px;
+}
+
+.medalla{
+    font-size:70px;
+}
+
+.oculto{
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎮 Desafío de Límites Matemáticos</h1>
+</header>
+
+<div class="contenedor">
+
+<h2 id="nivel">Nivel Fácil</h2>
+
+<div id="barra">
+<div id="progreso"></div>
+</div>
+
+<br>
+
+<div id="temporizador">20</div>
+
+<h2 id="pregunta"></h2>
+
+<div id="opciones"></div>
+
+<p id="mensaje"></p>
+
+<h3>Puntos: <span id="puntos">0</span></h3>
+
+</div>
+
+<div class="contenedor oculto" id="final">
+
+<h1>🏆 Resultado Final</h1>
+
+<div id="medalla" class="medalla"></div>
+
+<h2 id="resultadoFinal"></h2>
+
+<p id="comentario"></p>
+
+<button onclick="reiniciar()">
+🔄 Jugar nuevamente
+</button>
+
+</div>
+
+<script>
+
+let preguntas = [
+
+{
+pregunta:"lim x→2 (x²+3)",
+opciones:["5","6","7","8"],
+correcta:"7"
+},
+
+{
+pregunta:"lim x→1 (2x+4)",
+opciones:["4","5","6","7"],
+correcta:"6"
+},
+
+{
+pregunta:"lim x→3 (x²)",
+opciones:["9","6","12","3"],
+correcta:"9"
+},
+
+{
+pregunta:"lim x→4 (x+8)",
+opciones:["11","12","13","14"],
+correcta:"12"
+},
+
+{
+pregunta:"lim x→5 (2x)",
+opciones:["10","15","20","5"],
+correcta:"10"
+},
+
+{
+pregunta:"lim x→2 (3x)",
+opciones:["4","5","6","7"],
+correcta:"6"
+},
+
+{
+pregunta:"lim x→10 (x-2)",
+opciones:["6","7","8","9"],
+correcta:"8"
+},
+
+{
+pregunta:"lim x→2 (x²+2x)",
+opciones:["6","8","10","4"],
+correcta:"8"
+},
+
+{
+pregunta:"lim x→1 (x²+x)",
+opciones:["2","3","1","4"],
+correcta:"2"
+}
+
+];
+
+let indice=0;
+let puntos=0;
+let tiempo=20;
+let intervalo;
+
+function mostrarPregunta(){
+
+if(indice>=preguntas.length){
+finalizar();
+return;
+}
+
+let progreso =
+(indice/preguntas.length)*100;
+
+document.getElementById("progreso").style.width =
+progreso+"%";
+
+if(indice<3)
+document.getElementById("nivel").innerHTML="🟢 Nivel Fácil";
+
+else if(indice<6)
+document.getElementById("nivel").innerHTML="🟡 Nivel Intermedio";
+
+else
+document.getElementById("nivel").innerHTML="🔴 Nivel Difícil";
+
+let p=preguntas[indice];
+
+document.getElementById("pregunta").innerHTML =
+p.pregunta;
+
+let html="";
+
+p.opciones.forEach(op=>{
+
+html+=`<button onclick="verificar('${op}')">${op}</button>`;
+
+});
+
+document.getElementById("opciones").innerHTML=html;
+
+reiniciarTiempo();
+}
+
+function reiniciarTiempo(){
+
+clearInterval(intervalo);
+
+tiempo=20;
+
+document.getElementById("temporizador").innerHTML=tiempo;
+
+intervalo=setInterval(()=>{
+
+tiempo--;
+
+document.getElementById("temporizador").innerHTML=tiempo;
+
+if(tiempo===0){
+
+clearInterval(intervalo);
+
+indice++;
+
+mostrarPregunta();
+
+}
+
+},1000);
+
+}
+
+function verificar(respuesta){
+
+clearInterval(intervalo);
+
+if(respuesta===preguntas[indice].correcta){
+
+puntos+=10;
+
+document.getElementById("mensaje").innerHTML =
+"<span class='correcto'>✅ Correcto</span>";
+
+}else{
+
+document.getElementById("mensaje").innerHTML =
+"<span class='incorrecto'>❌ Incorrecto</span>";
+
+}
+
+document.getElementById("puntos").innerHTML=puntos;
+
+indice++;
+
+setTimeout(()=>{
+document.getElementById("mensaje").innerHTML="";
+mostrarPregunta();
+},1000);
+
+}
+
+function finalizar(){
+
+document.querySelector(".contenedor").style.display="none";
+
+document.getElementById("final").classList.remove("oculto");
+
+document.getElementById("resultadoFinal").innerHTML =
+"Puntuación: "+puntos+" puntos";
+
+let medalla="";
+let comentario="";
+
+if(puntos>=80){
+
+medalla="🥇";
+comentario="¡Excelente dominio de los límites!";
+
+}
+else if(puntos>=50){
+
+medalla="🥈";
+comentario="Buen trabajo, sigue practicando.";
+
+}
+else{
+
+medalla="🥉";
+comentario="Puedes mejorar con más ejercicios.";
+
+}
+
+document.getElementById("medalla").innerHTML=medalla;
+document.getElementById("comentario").innerHTML=comentario;
+
+}
+
+function reiniciar(){
+
+location.reload();
+
+}
+
+mostrarPregunta();
+
+</script>
+
+</body>
+</html>
